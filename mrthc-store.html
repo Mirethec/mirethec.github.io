@@ -191,6 +191,13 @@ body > .bag-center,body > .notification-center { width:100%; }
 .best-second-card .home-buy { grid-area:buy; margin:0; }
 .best-second-card .home-buy button { width:100%; min-height:44px; font-size:20px; }
 @media(max-width:600px) { .best-second-grid { grid-template-columns:repeat(3,280px); gap:12px; } }
+/* Recommended products: image and name only */
+#recommended-title { text-align:center; }
+.recommended-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+.recommended-card { display:flex; flex-direction:column; align-items:center; justify-content:space-between; min-width:0; aspect-ratio:1/1; padding:16px; gap:12px; background:#151515; color:#fff; border:1px solid #444; border-radius:14px; }
+.recommended-card img { width:100%; min-height:0; flex:1; height:0; object-fit:contain; }
+.recommended-card h3 { margin:0; font-size:clamp(14px,1.5vw,19px); text-align:center; overflow-wrap:anywhere; }
+@media(max-width:600px) { .recommended-grid { grid-template-columns:repeat(4,170px); overflow-x:auto; gap:12px; padding:2px 2px 12px; } }
 </style>
 </head>
 <body>
@@ -237,6 +244,10 @@ body > .bag-center,body > .notification-center { width:100%; }
     <h2 id="best-title">Best selling</h2>
     <div class="best-grid" id="best-products"></div>
     <div class="best-second-grid" id="best-products-second"></div>
+  </section>
+  <section class="home-section" aria-labelledby="recommended-title">
+    <h2 id="recommended-title">Recommended</h2>
+    <div class="recommended-grid" id="recommended-products"></div>
   </section>
   <p class="home-status" id="home-status" role="status">Demo catalog · Example prices and specifications</p>
 </main>
@@ -575,6 +586,13 @@ const best=document.getElementById('best-products');
 [products[2],products[3],products[4],products[0],products[1]].forEach(p=>best.append(makeHomeCard(p,'best-card')));
 const bestSecond=document.getElementById('best-products-second');
 [products[7],products[6],products[5]].forEach(p=>bestSecond.append(makeHomeCard(p,'best-second-card')));
+const recommended=document.getElementById('recommended-products');
+[products[0],products[2],products[1],products[4]].forEach(product=>{
+  const card=document.createElement('article'); card.className='recommended-card';
+  const img=document.createElement('img'); img.src=productThumbnail(product); img.alt='Illustrative '+product.name+' mockup';
+  const title=document.createElement('h3'); title.textContent=product.name;
+  card.append(img,title); recommended.append(card);
+});
 function syncHomepage() { storeHome.hidden=!notificationCenter.hidden||!bagCenter.hidden; }
 bagToggle.addEventListener('click',syncHomepage);
 notificationToggle.addEventListener('click',syncHomepage);
