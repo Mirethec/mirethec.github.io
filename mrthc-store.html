@@ -180,7 +180,7 @@ body > .bag-center,body > .notification-center { width:100%; }
 .best-card .home-price { text-align:center; font-size:15px; }
 .best-card .home-buy button { flex:1; min-height:42px; font-size:clamp(16px,2vw,24px); padding:8px; }
 @media(max-width:600px) { .best-grid {grid-template-columns:repeat(5,240px); gap:12px;} }
-.home-card .home-buy button { width:100%; }
+.best-card .home-buy button { width:100%; }
 </style>
 </head>
 <body>
@@ -547,8 +547,12 @@ function makeHomeCard(product,style='') {
     product.description.split(' · ').forEach(value=>{ const li=document.createElement('li'); li.textContent=value; specs.append(li); });
     details.replaceChildren(title,specs);
   }
-  button.textContent=product.price+'€';
-  buy.append(button); card.append(img,details,buy); return card;
+  if(style==='best-card') {
+    button.textContent=product.price+'€';
+    buy.append(button);
+  } else {
+    buy.append(price,button);
+  } card.append(img,details,buy); return card;
 }
 const latest=document.getElementById('latest-products');
 latest.append(makeHomeCard(products[0],'feature-split'),makeHomeCard(products[1]),makeHomeCard(products[5],'feature-wide'));
