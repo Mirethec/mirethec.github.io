@@ -98,6 +98,26 @@ body:has(.menu-drawer[open]) { overflow:hidden; }
 .notification-hint { color:#bbb; font-size:13px; margin:0 0 14px; }
 .notification-center :focus-visible { outline:2px solid #fff; outline-offset:2px; }
 @media(max-width:480px) { .notification-center { margin:12px auto; padding:0 12px 24px; } .notification-shell { padding:12px; } .notification-toolbar { gap:6px; flex-wrap:wrap; } .notification-card { padding:12px; gap:9px; } .notification-card img,.notification-symbol { width:46px; height:54px; } .notification-card p { font-size:12px; } }
+/* Shopping bag */
+.bag-center { max-width:1100px; margin:24px auto; padding:0 24px 32px; color:#fff; }
+.bag-center[hidden] { display:none; }
+.bag-shell { background:#151515; border:1px solid #333; border-radius:18px; padding:20px; }
+.bag-title { display:flex; align-items:center; gap:10px; font-size:clamp(18px,3vw,26px); margin:0 0 18px; }
+.bag-title svg { width:26px; height:26px; }
+.bag-card { display:grid; grid-template-columns:76px minmax(0,1fr) auto; align-items:center; gap:14px; padding:16px; background:#080808; border:1px solid #444; border-radius:14px; margin-bottom:12px; }
+.bag-card img { width:76px; height:76px; object-fit:contain; border-radius:9px; background:#252525; }
+.bag-copy h3 { margin:0 0 5px; font-size:16px; overflow-wrap:anywhere; }
+.bag-copy p { margin:0; color:#bbb; font-size:14px; line-height:1.45; }
+.bag-controls { display:flex; align-items:center; gap:12px; }
+.bag-price { font-weight:bold; white-space:nowrap; }
+.bag-quantity { display:flex; align-items:center; gap:7px; }
+.bag-controls button { display:grid; place-items:center; background:#242424; color:#fff; border:1px solid #444; border-radius:8px; width:34px; min-height:34px; font-size:20px; cursor:pointer; }
+.bag-controls button:hover:not(:disabled) { background:#383838; }
+.bag-controls button:disabled { opacity:.45; cursor:not-allowed; }
+.bag-center :focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.bag-summary { display:flex; justify-content:space-between; padding:14px 0 0; border-top:1px solid #444; font-size:18px; }
+.bag-status { color:#bbb; font-size:14px; }
+@media(max-width:600px) { .bag-center { margin:12px auto; padding:0 12px 24px; } .bag-shell { padding:12px; } .bag-card { grid-template-columns:54px minmax(0,1fr); gap:10px; padding:12px; } .bag-card img { width:54px; height:64px; } .bag-controls { grid-column:1/-1; justify-content:flex-end; gap:8px; flex-wrap:wrap; } .bag-copy p { font-size:12px; } }
 </style>
 </head>
 <body>
@@ -130,11 +150,19 @@ body:has(.menu-drawer[open]) { overflow:hidden; }
 </section>
 </div>
 <div class="header-actions">
-<a class="icon-button" href="/cart" aria-label="Shopping bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8V5a3 3 0 0 1 6 0v3"/></svg></a>
+<button class="icon-button" type="button" id="bag-toggle" aria-label="Shopping bag" aria-controls="bag-center" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8V5a3 3 0 0 1 6 0v3"/></svg></button>
 <button class="icon-button" type="button" id="notification-toggle" aria-label="Notifications" aria-controls="notification-center" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></button>
 <button class="icon-button" type="button" id="menu-toggle" aria-label="Open menu" aria-controls="store-menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
 </div>
 </header>
+<section class="bag-center" id="bag-center" aria-labelledby="bag-title" hidden>
+  <div class="bag-shell">
+    <h1 class="bag-title" id="bag-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8V5a3 3 0 0 1 6 0v3"/></svg> Shopping bag</h1>
+    <p class="bag-status" id="bag-status" role="status"></p>
+    <div id="bag-list"></div>
+    <div class="bag-summary"><strong>Subtotal</strong><strong id="bag-total">0€</strong></div>
+  </div>
+</section>
 <main id="notification-center" class="notification-center" hidden>
   <div class="notification-shell">
     <div class="notification-toolbar">
@@ -328,7 +356,59 @@ notificationToggle.addEventListener('click',()=> {
 starMode.addEventListener('click',()=> { notificationMode=notificationMode==='star'?'':'star'; selectedNotifications.clear(); renderNotifications(); });
 trashMode.addEventListener('click',()=> { notificationMode=notificationMode==='delete'?'':'delete'; selectedNotifications.clear(); renderNotifications(); });
 deleteButton.addEventListener('click',()=> { notifications=notifications.filter(n=>!selectedNotifications.has(n.id)); selectedNotifications.clear(); notificationMode=''; saveNotifications(); renderNotifications(); });
+
+// Shopping bag uses the existing local demo catalog.
+const bagToggle = document.getElementById('bag-toggle');
+const bagCenter = document.getElementById('bag-center');
+const bagList = document.getElementById('bag-list');
+const bagTotal = document.getElementById('bag-total');
+const bagStatus = document.getElementById('bag-status');
+let bag = [{name:'Better Moto E7',quantity:1},{name:'Redmi A1',quantity:1}];
+try { const stored = JSON.parse(localStorage.getItem('mrthc-demo-bag-v1')); if (Array.isArray(stored)) bag = stored.filter(item=>products.some(p=>p.name===item.name)&&Number.isInteger(item.quantity)&&item.quantity>0&&item.quantity<=99); } catch {}
+function renderBag() {
+  bagList.replaceChildren();
+  let total=0, count=0;
+  for (const item of bag) {
+    const product=products.find(p=>p.name===item.name);
+    if (!product) continue;
+    total+=product.price*item.quantity; count+=item.quantity;
+    const card=document.createElement('article'); card.className='bag-card';
+    const img=document.createElement('img'); img.src=phoneThumbnail(product.color); img.alt='';
+    const copy=document.createElement('div'); copy.className='bag-copy';
+    const name=document.createElement('h3'); name.textContent=product.name;
+    const desc=document.createElement('p'); desc.textContent=product.description; copy.append(name,desc);
+    const controls=document.createElement('div'); controls.className='bag-controls';
+    const price=document.createElement('span'); price.className='bag-price'; price.textContent=(product.price*item.quantity)+'€';
+    const qty=document.createElement('div'); qty.className='bag-quantity';
+    const minus=document.createElement('button'); minus.type='button'; minus.textContent='−'; minus.setAttribute('aria-label','Decrease quantity of '+product.name); minus.disabled=item.quantity<=1;
+    const number=document.createElement('span'); number.textContent=item.quantity;
+    const plus=document.createElement('button'); plus.type='button'; plus.textContent='+'; plus.setAttribute('aria-label','Increase quantity of '+product.name); plus.disabled=item.quantity>=99;
+    const remove=document.createElement('button'); remove.type='button'; remove.textContent='×'; remove.setAttribute('aria-label','Remove '+product.name);
+    minus.addEventListener('click',()=> { if(item.quantity>1) { item.quantity--; updateBag(); refocusBagControl(product.name,'Decrease quantity of '); } });
+    plus.addEventListener('click',()=> { if(item.quantity<99) { item.quantity++; updateBag(); refocusBagControl(product.name,'Increase quantity of '); } });
+    remove.addEventListener('click',()=> { bag=bag.filter(entry=>entry!==item); updateBag(); bagToggle.focus(); });
+    qty.append(minus,number,plus); controls.append(price,qty,remove); card.append(img,copy,controls); bagList.append(card);
+  }
+  bagTotal.textContent=total+'€';
+  bagStatus.textContent=count ? count+' item(s) · Demo shopping bag' : 'Your shopping bag is empty.';
+}
+function refocusBagControl(name,prefix) {
+  const button=[...bagList.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===prefix+name);
+  if(button&&!button.disabled) button.focus(); else bagToggle.focus();
+}
+function updateBag() {
+  try { localStorage.setItem('mrthc-demo-bag-v1',JSON.stringify(bag)); } catch {}
+  renderBag();
+}
+function closeBag() { bagCenter.hidden=true; bagToggle.setAttribute('aria-expanded','false'); }
+bagToggle.addEventListener('click',()=> {
+  const opening=bagCenter.hidden;
+  bagCenter.hidden=!opening;
+  bagToggle.setAttribute('aria-expanded',String(opening));
+  if(opening) { notificationCenter.hidden=true; notificationToggle.setAttribute('aria-expanded','false'); renderBag(); }
+});
+notificationToggle.addEventListener('click',closeBag);
 </script>
-<!-- The test catalog is local; cart and menu destinations need store functionality. -->
+<!-- The test catalog is local; menu destinations and checkout need store functionality. -->
 </body>
 </html>
