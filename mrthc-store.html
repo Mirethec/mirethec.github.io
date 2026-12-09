@@ -168,6 +168,18 @@ body > .bag-center,body > .notification-center { width:100%; }
 .home-status { color:#444; font-size:14px; min-height:20px; }
 @media(max-width:1100px) { .latest-grid {grid-template-columns:repeat(2,minmax(0,1fr));} .best-grid {grid-template-columns:repeat(3,minmax(0,1fr));} }
 @media(max-width:600px) { .latest-grid,.best-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;} .home-card.feature-split {display:flex;} .home-card {padding:10px;gap:8px;} .home-card img,.feature-split img {height:118px;} .home-buy {flex-wrap:wrap;} .home-card h3 {font-size:14px;} .custom-card {padding:12px;} }
+/* Best selling: consistent square cards, matching the sketch */
+#best-title { text-align:center; }
+.best-grid { display:grid; grid-template-columns:repeat(5,minmax(230px,1fr)); gap:18px; overflow-x:auto; padding:2px 2px 12px; }
+.best-grid .best-card { display:grid; grid-template-columns:1.05fr 1fr; grid-template-rows:1.45fr 1fr; grid-template-areas:"image details" "buy details"; aspect-ratio:1/1; padding:12px; gap:10px; }
+.best-card img { grid-area:image; width:100%; height:100%; min-height:0; object-fit:contain; }
+.best-card .home-details { grid-area:details; border-left:1px solid #444; padding-left:10px; display:flex; flex-direction:column; gap:10px; }
+.best-card .home-details h3 { margin:0; font-size:15px; }
+.best-card .home-details ul { list-style:none; padding:0; margin:0; display:grid; gap:9px; font-size:12px; color:#ccc; line-height:1.35; }
+.best-card .home-buy { grid-area:buy; display:flex; flex-direction:column; align-items:stretch; justify-content:center; margin:0; gap:5px; }
+.best-card .home-price { text-align:center; font-size:15px; }
+.best-card .home-buy button { flex:1; min-height:42px; font-size:clamp(16px,2vw,24px); padding:8px; }
+@media(max-width:600px) { .best-grid {grid-template-columns:repeat(5,240px); gap:12px;} }
 </style>
 </head>
 <body>
@@ -529,6 +541,11 @@ function makeHomeCard(product,style='') {
     if(item) item.quantity++; else bag.push({name:product.name,quantity:1});
     updateBag(); homeStatus.textContent=product.name+' added to your shopping bag.';
   });
+  if(style==='best-card') {
+    const specs=document.createElement('ul');
+    product.description.split(' · ').forEach(value=>{ const li=document.createElement('li'); li.textContent=value; specs.append(li); });
+    details.replaceChildren(title,specs);
+  }
   buy.append(price,button); card.append(img,details,buy); return card;
 }
 const latest=document.getElementById('latest-products');
@@ -536,7 +553,7 @@ latest.append(makeHomeCard(products[0],'feature-split'),makeHomeCard(products[1]
 // Future featured deals can use their own custom card layouts.
 latest.append(makeHomeCard(products[4],'feature-deal'));
 const best=document.getElementById('best-products');
-[products[2],products[3],products[4],products[0],products[1]].forEach(p=>best.append(makeHomeCard(p,'feature-split')));
+[products[2],products[3],products[4],products[0],products[1]].forEach(p=>best.append(makeHomeCard(p,'best-card')));
 function syncHomepage() { storeHome.hidden=!notificationCenter.hidden||!bagCenter.hidden; }
 bagToggle.addEventListener('click',syncHomepage);
 notificationToggle.addEventListener('click',syncHomepage);
