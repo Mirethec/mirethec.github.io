@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MRTHC Store</title>
 <style>
+@font-face { font-family: 'Horizon'; src: url('./mrthc.bw/Horizon.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Arial, sans-serif; }
 .site-header { display:flex; align-items:center; justify-content:space-between; gap:40px; width:100%; padding:18px 40px; background:#080808; color:#fff; border-bottom:1px solid #252525; position:sticky; top:0; z-index:1000; }
 .brand { display:flex; align-items:center; gap:12px; color:#fff; text-decoration:none; flex-shrink:0; }
 .brand img { width:52px; height:52px; object-fit:contain; }
-.brand span { font-size:30px; font-weight:600; letter-spacing:4px; }
+.brand span { font-family: 'Horizon', sans-serif; font-size:30px; font-weight:400; letter-spacing:4px; }
 .search-bar { display:flex; align-items:center; flex:1; max-width:700px; min-width:0; height:46px; background:#151515; border:1px solid #555; border-radius:50px; overflow:hidden; }
 .search-bar:focus-within { border-color:#fff; }
 .search-bar input { flex:1; min-width:0; width:100%; height:100%; padding:0 20px; background:transparent; border:0; outline:none; color:#fff; font-size:14px; }
