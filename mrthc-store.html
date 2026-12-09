@@ -137,6 +137,34 @@ body { min-height:100vh; display:flex; flex-direction:column; }
 .store-footer :focus-visible { outline:2px solid #fff; outline-offset:4px; }
 body > .bag-center,body > .notification-center { width:100%; }
 @media(max-width:600px) { .footer-columns { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; } .footer-reserved { grid-column:1/-1; } .footer-socials { gap:12px; } }
+/* Store homepage */
+.store-home { width:100%; max-width:1440px; margin:0 auto; padding:32px clamp(16px,4vw,48px) 48px; }
+.store-home[hidden] { display:none; }
+.store-home h2 { font-family:Horizon,Arial,sans-serif; font-size:clamp(20px,3vw,30px); margin:0 0 18px; font-weight:400; }
+.home-section + .home-section { margin-top:42px; }
+.latest-grid,.best-grid { display:grid; gap:14px; align-items:stretch; }
+.latest-grid { grid-template-columns:1.35fr 1fr 1.15fr 1fr; }
+.best-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.home-card { min-width:0; border:1px solid #444; border-radius:14px; overflow:hidden; background:#151515; color:#fff; display:flex; flex-direction:column; padding:12px; gap:12px; }
+.home-card img { width:100%; height:145px; object-fit:contain; border-radius:8px; background:#252525; }
+.home-card h3 { font-size:16px; margin:0 0 8px; overflow-wrap:anywhere; }
+.home-card p { color:#bcbcbc; font-size:13px; line-height:1.5; margin:0; }
+.home-card .home-details { flex:1; min-width:0; }
+.home-card .home-buy { display:flex; gap:8px; align-items:center; justify-content:space-between; margin-top:auto; }
+.home-buy button,.custom-card button { border:1px solid #777; border-radius:7px; color:#fff; background:#080808; font:inherit; font-weight:bold; padding:10px 12px; cursor:pointer; }
+.home-buy button:hover,.custom-card button:hover { background:#444; }
+.home-buy button:focus-visible,.custom-card button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.home-card .home-price { font-weight:bold; white-space:nowrap; }
+.home-card.feature-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-areas:"image details" "buy details"; }
+.feature-split img { grid-area:image; height:170px; }
+.feature-split .home-details { grid-area:details; }
+.feature-split .home-buy { grid-area:buy; flex-wrap:wrap; }
+.feature-wide .home-buy { justify-content:flex-end; }
+.custom-card { justify-content:center; background:#080808; padding:20px; }
+.custom-card h3 { font-family:Horizon,Arial,sans-serif; font-weight:400; font-size:19px; }
+.home-status { color:#444; font-size:14px; min-height:20px; }
+@media(max-width:1100px) { .latest-grid {grid-template-columns:repeat(2,minmax(0,1fr));} .best-grid {grid-template-columns:repeat(3,minmax(0,1fr));} }
+@media(max-width:600px) { .latest-grid,.best-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;} .home-card.feature-split {display:flex;} .home-card {padding:10px;gap:8px;} .home-card img,.feature-split img {height:118px;} .home-buy {flex-wrap:wrap;} .home-card h3 {font-size:14px;} .custom-card {padding:12px;} }
 </style>
 </head>
 <body>
@@ -174,6 +202,17 @@ body > .bag-center,body > .notification-center { width:100%; }
 <button class="icon-button" type="button" id="menu-toggle" aria-label="Open menu" aria-controls="store-menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
 </div>
 </header>
+<main class="store-home" id="store-home">
+  <section class="home-section" aria-labelledby="latest-title">
+    <h2 id="latest-title">Latest</h2>
+    <div class="latest-grid" id="latest-products"></div>
+  </section>
+  <section class="home-section" aria-labelledby="best-title">
+    <h2 id="best-title">Best selling</h2>
+    <div class="best-grid" id="best-products"></div>
+  </section>
+  <p class="home-status" id="home-status" role="status">Demo catalog · Example prices and specifications</p>
+</main>
 <section class="bag-center" id="bag-center" aria-labelledby="bag-title" hidden>
   <div class="bag-shell">
     <h1 class="bag-title" id="bag-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8V5a3 3 0 0 1 6 0v3"/></svg> Shopping bag</h1>
@@ -242,6 +281,8 @@ body > .bag-center,body > .notification-center { width:100%; }
 <script>
 // Sample catalog: replace these demonstration entries with actual inventory.
 const products = [
+  {name:'Samsung A57',description:'Demo smartphone · Custom Android concept · 128 GB storage',tags:'phones Samsung high end',price:320,color:'#8b8b92'},
+  {name:'Lenovo Tablet',description:'Demo tablet · Work, play and create · 128 GB storage',tags:'tablets Lenovo',price:240,color:'#6e889c',kind:'tablet'},
   {name:'Redmi A1', description:'Demo phone · 32 GB storage · 6.52-inch display', tags:'phones low end Xiaomi', price:200, color:'#779b83'},
   {name:'Better Moto E7', description:'Demo modded phone · Custom ROM · Improved battery', tags:'phones low end Motorola custom ROMs Magisk kernel', price:150, color:'#608aa8'},
   {name:'Redmi Note 13', description:'Demo phone · 128 GB storage · AMOLED display', tags:'phones high end Xiaomi', price:350, color:'#777c91'},
@@ -279,6 +320,11 @@ function phoneThumbnail(color) {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 96"><rect width="80" height="96" rx="9" fill="#222"/><rect x="12" y="9" width="36" height="77" rx="6" fill="'+color+'" stroke="#aaa"/><rect x="16" y="13" width="14" height="22" rx="4" fill="#202020"/><circle cx="23" cy="19" r="3" fill="#aaa"/><circle cx="23" cy="28" r="3" fill="#777"/><rect x="34" y="9" width="34" height="77" rx="6" fill="#111" stroke="#aaa"/><rect x="37" y="13" width="28" height="69" rx="4" fill="'+color+'"/><path d="M37 67L65 32V82H37Z" fill="#fff" opacity=".14"/><circle cx="51" cy="16" r="2" fill="#111"/></svg>';
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
+function productThumbnail(product) {
+  if(product.kind!=='tablet') return phoneThumbnail(product.color);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96"><rect width="120" height="96" rx="8" fill="#222"/><rect x="7" y="12" width="106" height="72" rx="8" fill="#111" stroke="#aaa"/><rect x="12" y="17" width="96" height="62" rx="4" fill="'+product.color+'"/><path d="M12 72L108 29V79H12Z" fill="#fff" opacity=".14"/><circle cx="60" cy="14" r="1.5" fill="#888"/></svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
 function displayProducts() {
   closeCategories();
   const terms = searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -289,7 +335,7 @@ function displayProducts() {
     const row = document.createElement('article');
     row.className = 'search-result';
     const img = document.createElement('img');
-    img.src = phoneThumbnail(product.color);
+    img.src = productThumbnail(product);
     img.alt = '';
     const info = document.createElement('div');
     const name = document.createElement('h3');
@@ -421,7 +467,7 @@ function renderBag() {
     if (!product) continue;
     total+=product.price*item.quantity; count+=item.quantity;
     const card=document.createElement('article'); card.className='bag-card';
-    const img=document.createElement('img'); img.src=phoneThumbnail(product.color); img.alt='';
+    const img=document.createElement('img'); img.src=productThumbnail(product); img.alt='';
     const copy=document.createElement('div'); copy.className='bag-copy';
     const name=document.createElement('h3'); name.textContent=product.name;
     const desc=document.createElement('p'); desc.textContent=product.description; copy.append(name,desc);
@@ -461,6 +507,39 @@ notificationToggle.addEventListener('click',closeBag);
 const footerNotice = document.getElementById('footer-notice');
 document.querySelectorAll('[data-footer-topic]').forEach(button => button.addEventListener('click',()=> { footerNotice.textContent=button.dataset.footerTopic+' – coming soon.'; }));
 document.getElementById('footer-products').addEventListener('click',()=> { searchInput.value=''; searchInput.focus(); displayProducts(); window.scrollTo({top:0,behavior:'auto'}); });
+
+// Homepage shares the catalog and shopping bag.
+const storeHome=document.getElementById('store-home');
+const homeStatus=document.getElementById('home-status');
+function makeHomeCard(product,style='') {
+  const card=document.createElement('article'); card.className='home-card '+style;
+  const img=document.createElement('img'); img.src=productThumbnail(product); img.alt='Illustrative '+product.name+' mockup';
+  const details=document.createElement('div'); details.className='home-details';
+  const title=document.createElement('h3'); title.textContent=product.name;
+  const desc=document.createElement('p'); desc.textContent=product.description; details.append(title,desc);
+  const buy=document.createElement('div'); buy.className='home-buy';
+  const price=document.createElement('span'); price.className='home-price'; price.textContent=product.price+'€';
+  const button=document.createElement('button'); button.type='button'; button.textContent='BUY'; button.setAttribute('aria-label','Add '+product.name+' to shopping bag');
+  button.addEventListener('click',()=> {
+    const item=bag.find(i=>i.name===product.name);
+    if(item&&item.quantity>=99) { homeStatus.textContent='Maximum quantity reached for '+product.name; return; }
+    if(item) item.quantity++; else bag.push({name:product.name,quantity:1});
+    updateBag(); homeStatus.textContent=product.name+' added to your shopping bag.';
+  });
+  buy.append(price,button); card.append(img,details,buy); return card;
+}
+const latest=document.getElementById('latest-products');
+latest.append(makeHomeCard(products[0],'feature-split'),makeHomeCard(products[1]),makeHomeCard(products[5],'feature-wide'));
+const custom=document.createElement('article'); custom.className='home-card custom-card';
+const customTitle=document.createElement('h3'); customTitle.textContent='Custom layout';
+const customText=document.createElement('p'); customText.textContent='Explore our demo collection of custom tech.';
+const customButton=document.createElement('button'); customButton.type='button'; customButton.textContent='Explore'; customButton.addEventListener('click',()=>{searchInput.value='custom';searchInput.focus();displayProducts();window.scrollTo({top:0,behavior:'auto'});});
+custom.append(customTitle,customText,customButton); latest.append(custom);
+const best=document.getElementById('best-products');
+[products[2],products[3],products[4],products[0],products[1]].forEach(p=>best.append(makeHomeCard(p,'feature-split')));
+function syncHomepage() { storeHome.hidden=!notificationCenter.hidden||!bagCenter.hidden; }
+bagToggle.addEventListener('click',syncHomepage);
+notificationToggle.addEventListener('click',syncHomepage);
 </script>
 <!-- The test catalog is local; menu destinations and checkout need store functionality. -->
 </body>
