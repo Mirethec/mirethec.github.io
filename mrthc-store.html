@@ -181,6 +181,16 @@ body > .bag-center,body > .notification-center { width:100%; }
 .best-card .home-buy button { flex:1; min-height:42px; font-size:clamp(16px,2vw,24px); padding:8px; }
 @media(max-width:600px) { .best-grid {grid-template-columns:repeat(5,240px); gap:12px;} }
 .best-card .home-buy button { width:100%; }
+/* Best selling second row: wide image left, details and price right */
+.best-second-grid { display:grid; grid-template-columns:repeat(3,minmax(280px,1fr)); gap:18px; overflow-x:auto; padding:2px 2px 12px; margin-top:14px; }
+.best-second-grid .best-second-card { display:grid; grid-template-columns:1.55fr 1fr; grid-template-rows:minmax(0,1fr) auto; grid-template-areas:"image details" "image buy"; aspect-ratio:1.45/1; padding:12px; gap:10px; }
+.best-second-card img { grid-area:image; width:100%; height:100%; min-height:0; object-fit:contain; }
+.best-second-card .home-details { grid-area:details; border-left:1px solid #444; padding-left:10px; min-width:0; }
+.best-second-card .home-details h3 { margin:0 0 10px; font-size:15px; }
+.best-second-card .home-details ul { list-style:none; padding:0; margin:0; display:grid; gap:8px; font-size:12px; color:#ccc; line-height:1.35; }
+.best-second-card .home-buy { grid-area:buy; margin:0; }
+.best-second-card .home-buy button { width:100%; min-height:44px; font-size:20px; }
+@media(max-width:600px) { .best-second-grid { grid-template-columns:repeat(3,280px); gap:12px; } }
 </style>
 </head>
 <body>
@@ -226,6 +236,7 @@ body > .bag-center,body > .notification-center { width:100%; }
   <section class="home-section" aria-labelledby="best-title">
     <h2 id="best-title">Best selling</h2>
     <div class="best-grid" id="best-products"></div>
+    <div class="best-second-grid" id="best-products-second"></div>
   </section>
   <p class="home-status" id="home-status" role="status">Demo catalog · Example prices and specifications</p>
 </main>
@@ -302,7 +313,9 @@ const products = [
   {name:'Redmi A1', description:'Demo phone · 32 GB storage · 6.52-inch display', tags:'phones low end Xiaomi', price:200, color:'#779b83'},
   {name:'Better Moto E7', description:'Demo modded phone · Custom ROM · Improved battery', tags:'phones low end Motorola custom ROMs Magisk kernel', price:150, color:'#608aa8'},
   {name:'Redmi Note 13', description:'Demo phone · 128 GB storage · AMOLED display', tags:'phones high end Xiaomi', price:350, color:'#777c91'},
-  {name:'MRTHC Mod Phone X', description:'Demo custom smartphone · 256 GB storage', tags:'phones high end flagships custom ROMs Magisk kernel', price:420, color:'#ad8768'}
+  {name:'MRTHC Mod Phone X', description:'Demo custom smartphone · 256 GB storage', tags:'phones high end flagships custom ROMs Magisk kernel', price:420, color:'#ad8768'},
+  {name:'MRTHC Mod Phone Lite', description:'Demo phone · 64 GB storage · Custom Android', tags:'phones low end custom ROMs', price:99, color:'#8a879d'},
+  {name:'MRTHC Mod Phone Mini', description:'Demo compact phone · 32 GB storage · Compact design', tags:'phones low end', price:29, color:'#a39279'}
 ];
 const searchWrap = document.querySelector('.search-wrap');
 const searchForm = document.getElementById('product-search');
@@ -542,12 +555,12 @@ function makeHomeCard(product,style='') {
     if(item) item.quantity++; else bag.push({name:product.name,quantity:1});
     updateBag(); homeStatus.textContent=product.name+' added to your shopping bag.';
   });
-  if(style==='best-card') {
+  if(style==='best-card'||style==='best-second-card') {
     const specs=document.createElement('ul');
     product.description.split(' · ').forEach(value=>{ const li=document.createElement('li'); li.textContent=value; specs.append(li); });
     details.replaceChildren(title,specs);
   }
-  if(style==='best-card') {
+  if(style==='best-card'||style==='best-second-card') {
     button.textContent=product.price+'€';
     buy.append(button);
   } else {
@@ -560,6 +573,8 @@ latest.append(makeHomeCard(products[0],'feature-split'),makeHomeCard(products[1]
 latest.append(makeHomeCard(products[4],'feature-deal'));
 const best=document.getElementById('best-products');
 [products[2],products[3],products[4],products[0],products[1]].forEach(p=>best.append(makeHomeCard(p,'best-card')));
+const bestSecond=document.getElementById('best-products-second');
+[products[7],products[6],products[5]].forEach(p=>bestSecond.append(makeHomeCard(p,'best-second-card')));
 function syncHomepage() { storeHome.hidden=!notificationCenter.hidden||!bagCenter.hidden; }
 bagToggle.addEventListener('click',syncHomepage);
 notificationToggle.addEventListener('click',syncHomepage);
