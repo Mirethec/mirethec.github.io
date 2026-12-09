@@ -77,6 +77,27 @@ body:has(.menu-drawer[open]) { overflow:hidden; }
 .category-tabs button { text-align:center; font-weight:bold; }
 .category-panel button:hover,.category-panel button:focus-visible { background:#303030; }
 @media(max-width:480px) { .category-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); } .category-panel button { font-size:12px; } .search-bar .category-toggle { padding:0 10px; } .search-bar input { padding:0 10px; } }
+/* Notification center */
+.notification-center { max-width:1100px; margin:24px auto; padding:0 24px 32px; color:#fff; }
+.notification-center[hidden] { display:none; }
+.notification-shell { background:#151515; border:1px solid #333; border-radius:18px; padding:20px; }
+.notification-toolbar { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+.notification-title { display:flex; align-items:center; gap:10px; margin:0 auto 0 0; font-size:clamp(18px,3vw,26px); }
+.notification-center svg { width:24px; height:24px; }
+.notification-toolbar button,.notification-card button { color:#fff; background:#242424; border:1px solid #444; border-radius:9px; padding:9px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+.notification-toolbar button[aria-pressed=true],.notification-card button[aria-pressed=true] { color:#ffd166; border-color:#ffd166; }
+.notification-toolbar button:disabled { opacity:.45; cursor:not-allowed; }
+.notification-toolbar button:hover:not(:disabled),.notification-card button:hover { background:#333; }
+.notification-card { display:flex; align-items:center; gap:14px; padding:16px; background:#080808; border:1px solid #444; border-radius:14px; margin-bottom:12px; }
+.notification-card:last-child { margin-bottom:0; }
+.notification-card .notification-copy { flex:1; min-width:0; }
+.notification-card h3 { margin:0 0 5px; font-size:16px; overflow-wrap:anywhere; }
+.notification-card p { margin:0; color:#bbb; font-size:14px; line-height:1.45; }
+.notification-card img,.notification-symbol { width:64px; height:64px; object-fit:contain; flex:none; border-radius:9px; background:#252525; display:grid; place-items:center; }
+.notification-card input { width:20px; height:20px; flex:none; accent-color:#fff; }
+.notification-hint { color:#bbb; font-size:13px; margin:0 0 14px; }
+.notification-center :focus-visible { outline:2px solid #fff; outline-offset:2px; }
+@media(max-width:480px) { .notification-center { margin:12px auto; padding:0 12px 24px; } .notification-shell { padding:12px; } .notification-toolbar { gap:6px; flex-wrap:wrap; } .notification-card { padding:12px; gap:9px; } .notification-card img,.notification-symbol { width:46px; height:54px; } .notification-card p { font-size:12px; } }
 </style>
 </head>
 <body>
@@ -110,10 +131,22 @@ body:has(.menu-drawer[open]) { overflow:hidden; }
 </div>
 <div class="header-actions">
 <a class="icon-button" href="/cart" aria-label="Shopping bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8V5a3 3 0 0 1 6 0v3"/></svg></a>
-<button class="icon-button" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></button>
+<button class="icon-button" type="button" id="notification-toggle" aria-label="Notifications" aria-controls="notification-center" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></button>
 <button class="icon-button" type="button" id="menu-toggle" aria-label="Open menu" aria-controls="store-menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
 </div>
 </header>
+<main id="notification-center" class="notification-center" hidden>
+  <div class="notification-shell">
+    <div class="notification-toolbar">
+      <h1 class="notification-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Notifications</h1>
+      <button id="notification-star" type="button" aria-label="Star notifications" aria-pressed="false" title="Star notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/></svg></button>
+      <button id="notification-trash" type="button" aria-label="Select notifications to delete" aria-pressed="false" title="Select notifications to delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>
+      <button id="notification-delete" type="button" hidden disabled>Delete selected</button>
+    </div>
+    <p class="notification-hint" id="notification-hint" role="status"></p>
+    <div id="notification-list"></div>
+  </div>
+</main>
 <dialog class="menu-drawer" id="store-menu" aria-labelledby="menu-title">
   <div class="menu-heading">
     <h2 id="menu-title">Menu</h2>
@@ -226,7 +259,76 @@ menu.querySelectorAll('.menu-links button').forEach(button => {
     notice.textContent = button.textContent + ' is coming soon.';
   });
 });
+
+// Local demonstration notifications; no server or orders are connected.
+const notificationToggle = document.getElementById('notification-toggle');
+const notificationCenter = document.getElementById('notification-center');
+const notificationList = document.getElementById('notification-list');
+const notificationHint = document.getElementById('notification-hint');
+const starMode = document.getElementById('notification-star');
+const trashMode = document.getElementById('notification-trash');
+const deleteButton = document.getElementById('notification-delete');
+const initialNotifications = [
+  {id:1,title:'Welcome to MRTHC',body:'Discover our modded tech and new store features.',kind:'text',starred:false},
+  {id:2,title:'New product: Redmi A1',body:'Explore the demo product in our test catalog.',kind:'photo',starred:false},
+  {id:3,title:'Rewards are coming',body:'Stay tuned for our upcoming rewards program.',kind:'icon',starred:false}
+];
+let notifications = initialNotifications;
+try { const saved = JSON.parse(localStorage.getItem('mrthc-demo-notifications-v1')); if (Array.isArray(saved)) notifications = saved; } catch {}
+let notificationMode = '';
+const selectedNotifications = new Set();
+function saveNotifications() {
+  try { localStorage.setItem('mrthc-demo-notifications-v1', JSON.stringify(notifications)); } catch {}
+}
+function renderNotifications() {
+  notificationList.replaceChildren();
+  starMode.setAttribute('aria-pressed',String(notificationMode==='star'));
+  trashMode.setAttribute('aria-pressed',String(notificationMode==='delete'));
+  deleteButton.hidden = notificationMode!=='delete';
+  deleteButton.style.display = deleteButton.hidden ? 'none' : '';
+  deleteButton.disabled = selectedNotifications.size===0;
+  notificationHint.textContent = notificationMode==='star' ? 'Tap a star to pin or unpin a notification.' : notificationMode==='delete' ? selectedNotifications.size+' selected. Choose notifications to delete.' : 'Demo notifications';
+  if (!notifications.length) { notificationHint.textContent = 'No notifications.'; return; }
+  const sorted = [...notifications].sort((a,b)=>Number(b.starred)-Number(a.starred));
+  for (const n of sorted) {
+    const card = document.createElement('article');
+    card.className = 'notification-card';
+    if (notificationMode==='delete') {
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = selectedNotifications.has(n.id);
+      check.setAttribute('aria-label','Select '+n.title);
+      check.addEventListener('change',()=> {
+        if (check.checked) selectedNotifications.add(n.id); else selectedNotifications.delete(n.id);
+        deleteButton.disabled = !selectedNotifications.size;
+        notificationHint.textContent = selectedNotifications.size+' selected. Choose notifications to delete.';
+      });
+      card.append(check);
+    }
+    if (n.kind==='photo') {
+      const img = document.createElement('img'); img.src = phoneThumbnail('#779b83'); img.alt = 'Illustrative phone thumbnail'; card.append(img);
+    } else if (n.kind==='icon') {
+      const icon = document.createElement('span'); icon.className = 'notification-symbol'; icon.textContent = '★'; icon.setAttribute('aria-hidden','true'); card.append(icon);
+    }
+    const copy = document.createElement('div'); copy.className = 'notification-copy';
+    const title = document.createElement('h3'); title.textContent = n.title;
+    const body = document.createElement('p'); body.textContent = n.body; copy.append(title,body); card.append(copy);
+    if (notificationMode==='star' || n.starred) {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = n.starred?'★':'☆'; button.setAttribute('aria-label',(n.starred?'Unstar ':'Star ')+n.title); button.setAttribute('aria-pressed',String(n.starred));
+      button.addEventListener('click',()=> { n.starred = !n.starred; saveNotifications(); renderNotifications(); }); card.append(button);
+    }
+    notificationList.append(card);
+  }
+}
+notificationToggle.addEventListener('click',()=> {
+  notificationCenter.hidden = !notificationCenter.hidden;
+  notificationToggle.setAttribute('aria-expanded',String(!notificationCenter.hidden));
+  if (!notificationCenter.hidden) { notificationMode=''; selectedNotifications.clear(); renderNotifications(); }
+});
+starMode.addEventListener('click',()=> { notificationMode=notificationMode==='star'?'':'star'; selectedNotifications.clear(); renderNotifications(); });
+trashMode.addEventListener('click',()=> { notificationMode=notificationMode==='delete'?'':'delete'; selectedNotifications.clear(); renderNotifications(); });
+deleteButton.addEventListener('click',()=> { notifications=notifications.filter(n=>!selectedNotifications.has(n.id)); selectedNotifications.clear(); notificationMode=''; saveNotifications(); renderNotifications(); });
 </script>
-<!-- The test catalog is local; cart, notifications and menu destinations need store functionality. -->
+<!-- The test catalog is local; cart and menu destinations need store functionality. -->
 </body>
 </html>
