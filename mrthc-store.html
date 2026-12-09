@@ -210,30 +210,30 @@ body > .bag-center,body > .notification-center { width:100%; }
   </nav>
   <p class="menu-notice" role="status"></p>
 </dialog>
-<footer class="store-footer" lang="sk">
-  <nav class="footer-socials" aria-label="Sociálne siete">
+<footer class="store-footer" lang="en">
+  <nav class="footer-socials" aria-label="Social media">
     <a href="https://www.facebook.com/mrthcproductions/" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 21v-8h3l.5-4H14V7c0-1 .5-2 2-2h2V2h-3c-3 0-5 2-5 5v2H7v4h3v8"/></svg></a>
     <a href="https://www.youtube.com/@Mirethec" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9 5 3-5 3Z"/></svg></a>
     <a href="https://www.instagram.com/mrthcproductions/" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></a>
     <a href="https://twitter.com/mrthcproductions" aria-label="X"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h4l12 18h-4L4 3Zm16 0L4 21"/></svg></a>
   </nav>
   <div class="footer-columns">
-    <nav aria-label="O spoločnosti">
-      <button type="button" data-footer-topic="O nás">O nás</button>
-      <button type="button" data-footer-topic="Spolupráca">Spolupráca</button>
+    <nav aria-label="Company">
+      <button type="button" data-footer-topic="About us">About us</button>
+      <button type="button" data-footer-topic="Collaboration">Collaboration</button>
       <a href="#store-copyright">Copyright</a>
-      <button type="button" data-footer-topic="Poslať správu">Poslať správu</button>
-      <button type="button" data-footer-topic="Poslať balík">Poslať balík</button>
+      <button type="button" data-footer-topic="Send a message">Send a message</button>
+      <button type="button" data-footer-topic="Send a package">Send a package</button>
     </nav>
-    <nav aria-label="Obchod">
-      <button type="button" id="footer-products">Produkty</button>
-      <button type="button" data-footer-topic="Služby">Služby</button>
+    <nav aria-label="Store">
+      <button type="button" id="footer-products">Products</button>
+      <button type="button" data-footer-topic="Services">Services</button>
       <button type="button" data-footer-topic="Info">Info</button>
       <button type="button" data-footer-topic="Test">Test</button>
     </nav>
-    <div class="footer-reserved" aria-label="Priestor pre budúci obsah">
-      <div>Ďalšie informácie</div>
-      <div>Pripravujeme</div>
+    <div class="footer-reserved" aria-label="Reserved for future content">
+      <div>More information</div>
+      <div>Coming soon</div>
     </div>
   </div>
   <p id="footer-notice" class="footer-notice" role="status"></p>
@@ -459,7 +459,7 @@ notificationToggle.addEventListener('click',closeBag);
 
 // Footer destinations without pages are explicitly marked as coming soon.
 const footerNotice = document.getElementById('footer-notice');
-document.querySelectorAll('[data-footer-topic]').forEach(button => button.addEventListener('click',()=> { footerNotice.textContent=button.dataset.footerTopic+' – pripravujeme.'; }));
+document.querySelectorAll('[data-footer-topic]').forEach(button => button.addEventListener('click',()=> { footerNotice.textContent=button.dataset.footerTopic+' – coming soon.'; }));
 document.getElementById('footer-products').addEventListener('click',()=> { searchInput.value=''; searchInput.focus(); displayProducts(); window.scrollTo({top:0,behavior:'auto'}); });
 </script>
 <!-- The test catalog is local; menu destinations and checkout need store functionality. -->
