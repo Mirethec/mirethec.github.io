@@ -551,7 +551,7 @@ function makeHomeCard(product,style='') {
     button.textContent=product.price+'€';
     buy.append(button);
   } else {
-    buy.append(price,button);
+    buy.append(button);
   } card.append(img,details,buy); return card;
 }
 const latest=document.getElementById('latest-products');
