@@ -36,6 +36,21 @@ body { margin: 0; font-family: Arial, sans-serif; }
 .brand span { font-size:19px; }
 .header-actions { gap:2px; }
 }
+/* Right-side navigation drawer */
+.menu-drawer { position:fixed; inset:0 0 0 auto; margin:0; width:min(340px, 90vw); max-width:none; height:100%; max-height:none; padding:24px; border:0; border-left:1px solid #333; background:#080808; color:#fff; overflow-y:auto; }
+.menu-drawer[open] { animation:drawer-in .23s ease-out; }
+.menu-drawer::backdrop { background:rgba(0,0,0,.45); }
+@keyframes drawer-in { from { transform:translateX(100%); } to { transform:translateX(0); } }
+@media(prefers-reduced-motion:reduce) { .menu-drawer[open] { animation:none; } }
+.menu-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; }
+.menu-heading h2 { font-size:18px; margin:0; }
+.menu-heading svg { width:24px; height:24px; }
+.menu-links { display:flex; flex-direction:column; gap:4px; }
+.menu-links button { text-align:left; color:#fff; background:transparent; border:0; border-radius:8px; padding:16px 12px; font:inherit; font-size:20px; cursor:pointer; }
+.menu-links button:hover,.menu-links button:focus-visible { background:#252525; }
+.menu-notice { color:#bdbdbd; font-size:14px; line-height:1.5; padding:0 12px; }
+.menu-drawer :focus-visible { outline:2px solid #fff; outline-offset:2px; }
+body:has(.menu-drawer[open]) { overflow:hidden; }
 </style>
 </head>
 <body>
@@ -48,9 +63,50 @@ body { margin: 0; font-family: Arial, sans-serif; }
 <div class="header-actions">
 <a class="icon-button" href="/cart" aria-label="Shopping bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8V5a3 3 0 0 1 6 0v3"/></svg></a>
 <button class="icon-button" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></button>
-<button class="icon-button" type="button" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+<button class="icon-button" type="button" id="menu-toggle" aria-label="Open menu" aria-controls="store-menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
 </div>
 </header>
-<!-- Search, cart, notifications and menu need to be connected to store functionality. -->
+<dialog class="menu-drawer" id="store-menu" aria-labelledby="menu-title">
+  <div class="menu-heading">
+    <h2 id="menu-title">Menu</h2>
+    <button class="icon-button" id="menu-close" type="button" aria-label="Close menu" autofocus>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </div>
+  <nav class="menu-links" aria-label="Store menu">
+    <button type="button">Track package</button>
+    <button type="button">Socials</button>
+    <button type="button">Redeem</button>
+    <button type="button">Rewards</button>
+    <button type="button">About us</button>
+  </nav>
+  <p class="menu-notice" role="status"></p>
+</dialog>
+<script>
+const menu = document.getElementById('store-menu');
+const toggle = document.getElementById('menu-toggle');
+const notice = menu.querySelector('.menu-notice');
+toggle.addEventListener('click', () => {
+  notice.textContent = '';
+  menu.showModal();
+  toggle.setAttribute('aria-expanded', 'true');
+});
+document.getElementById('menu-close').addEventListener('click', () => menu.close());
+menu.addEventListener('close', () => {
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.focus();
+});
+menu.addEventListener('click', event => {
+  if (event.target !== menu) return;
+  const rect = menu.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) menu.close();
+});
+menu.querySelectorAll('.menu-links button').forEach(button => {
+  button.addEventListener('click', () => {
+    notice.textContent = button.textContent + ' is coming soon.';
+  });
+});
+</script>
+<!-- Search, cart, notifications and menu destinations need store functionality. -->
 </body>
 </html>
