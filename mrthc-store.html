@@ -160,6 +160,9 @@ body > .bag-center,body > .notification-center { width:100%; }
 .feature-split .home-details { grid-area:details; }
 .feature-split .home-buy { grid-area:buy; flex-wrap:wrap; }
 .feature-wide .home-buy { justify-content:flex-end; }
+.feature-deal { text-align:center; }
+.feature-deal img { height:130px; }
+.feature-deal .home-buy { justify-content:center; flex-wrap:wrap; }
 .custom-card { justify-content:center; background:#080808; padding:20px; }
 .custom-card h3 { font-family:Horizon,Arial,sans-serif; font-weight:400; font-size:19px; }
 .home-status { color:#444; font-size:14px; min-height:20px; }
@@ -530,11 +533,8 @@ function makeHomeCard(product,style='') {
 }
 const latest=document.getElementById('latest-products');
 latest.append(makeHomeCard(products[0],'feature-split'),makeHomeCard(products[1]),makeHomeCard(products[5],'feature-wide'));
-const custom=document.createElement('article'); custom.className='home-card custom-card';
-const customTitle=document.createElement('h3'); customTitle.textContent='Custom layout';
-const customText=document.createElement('p'); customText.textContent='Explore our demo collection of custom tech.';
-const customButton=document.createElement('button'); customButton.type='button'; customButton.textContent='Explore'; customButton.addEventListener('click',()=>{searchInput.value='custom';searchInput.focus();displayProducts();window.scrollTo({top:0,behavior:'auto'});});
-custom.append(customTitle,customText,customButton); latest.append(custom);
+// Future featured deals can use their own custom card layouts.
+latest.append(makeHomeCard(products[4],'feature-deal'));
 const best=document.getElementById('best-products');
 [products[2],products[3],products[4],products[0],products[1]].forEach(p=>best.append(makeHomeCard(p,'feature-split')));
 function syncHomepage() { storeHome.hidden=!notificationCenter.hidden||!bagCenter.hidden; }
